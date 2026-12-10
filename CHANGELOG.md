@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **兼容 DSH 0.2.3**：`connection.requestRejection` 在 0.2.3 的 Token Provider 迁移中被移除，而 HTTP 路由此前无条件调用它，导致面板全部显示「读取失败」。现在仅在宿主提供该方法时才做同源检查；在 0.2.3 上路由由 web server 默认的 `auth: 'required'` 保护。新增一条「宿主无 requestRejection 时路由仍可用」的回归测试。
+
 ## 0.4.0 — 2026-11-16
 
 - **宿主自动化任务同步**：待办新增/编辑可同步创建 DSH 宿主自动化任务——弹窗新增「自动化」开关与提醒时间（少字界面），宿主不支持时自动降级，不影响待办本身。
