@@ -49,7 +49,13 @@ export function apply(ctx, config = {}) {
     kind: 'prefix',
     path: '/todo/api',
     handler: async (req, res) => {
-      if (ctx.connection.requestRejection(req) !== undefined) {
+      // DSH 0.2.3 removed ctx.connection.requestRejection in the Token-provider
+      // migration; the web server's default `auth: 'required'` already guards this
+      // route. Keep the legacy same-origin check only where the host still has it.
+      const rejected = typeof ctx.connection.requestRejection === 'function'
+        ? ctx.connection.requestRejection(req)
+        : undefined
+      if (rejected !== undefined) {
         writeJson(res, 403, { ok: false, error: { code: 'forbidden', message: 'forbidden' } })
         return
       }

@@ -136,6 +136,18 @@ test('requestRejection 命中时返回 403，且不执行接口', async () => {
   }
 })
 
+test('宿主不提供 requestRejection（DSH 0.2.3+）时路由仍可用', async () => {
+  const app = await makeApp({})
+  try {
+    const res = await call(app, { body: '{}' })
+    assert.equal(res.status, 200)
+    assert.equal(res.payload.ok, true)
+    assert.deepEqual(res.payload.result.items, [])
+  } finally {
+    await app.close()
+  }
+})
+
 test('请求体不是 JSON 时按空对象处理，不崩', async () => {
   const app = await makeApp()
   try {
