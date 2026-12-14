@@ -2,7 +2,7 @@
 
 **日期**: 2026-10-26
 **对象**: dsh-todolist v1 + v2 + v3（当前 `feat/todo-v3`）
-**总量**: 225 个自动化用例全绿（0.4.1）
+**总量**: 233 个自动化用例全绿（0.4.2）
 
 ---
 
@@ -21,6 +21,7 @@
 | | 主题 token 白名单 | `test/client-tokens.test.js` | 2 |
 | | 注册 id == 包名 | `test/client-id.test.js` | 1 |
 | | 客户端↔宿主接口契约 + 词典完整性 | `test/client-api-contract.test.js` | 3 |
+| | 日期 / 时间取值校验（0.4.2） | `test/validation.test.js` | 8 |
 | B 集成 | store + api 串联 | 同上（散布） | — |
 | | 筛选与计数口径 | `test/filters.test.js` + `test/summary-caliber.test.js` | 6 |
 | | 已结束循环（回收区/复活） | `test/ended.test.js` | 6 |
@@ -30,7 +31,7 @@
 | E 手工 UI | 弹窗/日历/悬浮/主题/便签/筛选 | 本文档 §四 | 44 条 |
 
 ```bash
-node --test                     # 全部 225
+node --test                     # 全部 233
 node --test test/journey.test.js # 单层
 node --test test/route-http.test.js # 真实 HTTP 传输层
 node --test test/client-api-contract.test.js # 客户端↔宿主契约
@@ -172,5 +173,6 @@ node --test test/client-api-contract.test.js # 客户端↔宿主契约
 | 2026-11-03 0.3.0 兼容性走查（宿主 `0.2.1-rc.5`） | E36-E40 用演示数据截图取证（`docs/images/` 四张）；E41/E42/E44 为两项快速自查（断网红条 5s、后台标签无请求），已由用户在面板确认通过，结论回填 README 兼容表。走查期间用户删除了一条测试便签（正常操作，记录在此） |
 | 2026-12-14 0.4.1 全量测试（宿主 `0.3.0-rc.1`） | 自动化 **225/225**（新增真实 HTTP 传输层与客户端↔宿主契约）；本地链接安装后 Host 行 active、`sidebar.panellist` / `main` 出现 `todo`、无凭据 `POST /todo/api/list` 返回 401；agent 工具全功能实测通过（at/daily/weekly/cron 四类自动化同步 + 时区 + partial + 宿主任务改/删联动）；1000 次 create + 5000 条规模压测；测试数据全部清理并与备份逐条比对。侧栏面板视觉未走查（当次会话无浏览器控制），留待人工按 §四 执行。报告见 [2026-12-14-0.4.1-compat-and-usability-test.md](2026-12-14-0.4.1-compat-and-usability-test.md) |
 | 2026-12-14 旧宿主实测（隔离临时目录） | `0.2.1-rc.2`、`0.2.1-rc.5`、`0.2.2-alpha.2`、`0.2.2-alpha.3`、`0.2.2-rc.2`、`0.2.2-rc.3`、`0.2.2-rc.5`、`0.2.3-alpha.4`、`0.3.0-alpha.1`：Host 半侧全部可用（带凭据往返通过、错误映射一致、无 500/崩溃）；自动化在 `≥0.2.2-alpha.3` 成功、更早版本 `status:error` 但不崩；无凭据行为在 `≤0.2.2-rc.5` 为插件围栏 403、`≥0.2.3-alpha.4` 为宿主 401。结论：`requestRejection` 自 `0.2.3-alpha.1` 移除（升级指南目录标注与发布包不一致），0.4.0 在该段不可用、0.4.1 已修。详见测试报告 §七 |
+| 2026-12-14 0.4.2 回归（宿主 `0.3.0-rc.1`） | 自动化 **233/233**；新增 `test/validation.test.js`（非法日期/时间/until 拒绝、脏数据未改字段不阻塞、工具 schema pattern）；重载插件后 agent 工具实测：非法 `dueTime`/`dueDate` 返回错误、合法值正常建/改/删；`npm pack --dry-run` 含 `CHANGELOG.md`。测试套件改为退出时清理临时目录（本轮跑完 `%TEMP%` 0 个 `todo-*`） |
 
-本轮补的两层测试过程中**未发现产品缺陷**；此前提到的「已完成里显示 23 号」经查是记录本身就是 10-23（旧客户端把日期写错），已清除该脏记录，并由新增的「完成日期必须是发生日」校验堵住。0.4.1 全量测试发现的 3 处已知缺口（日期/时间取值校验、npm 包文件清单）记录在测试报告 §八，未在 0.4.1 修复。
+本轮补的两层测试过程中**未发现产品缺陷**；此前提到的「已完成里显示 23 号」经查是记录本身就是 10-23（旧客户端把日期写错），已清除该脏记录，并由新增的「完成日期必须是发生日」校验堵住。0.4.1 测试记录的缺口里，日期/时间取值校验与 npm 包文件清单已在 0.4.2 修复；旧宿主 `at` 等价编辑与 CLI 数据路径仍记录在测试报告 §八。

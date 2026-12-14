@@ -4,9 +4,9 @@ DeepSeek Harness 的侧栏待办插件：清单、循环任务、月视图日历
 
 仓库、npm 包与插件标识统一为 `dsh-sidebar-todo`，侧栏显示的名字是「待办」。已发布：https://www.npmjs.com/package/dsh-sidebar-todo
 
-![待办面板：左侧分组列表，右侧详情与便利贴](docs/images/panel-list.jpg)
+![待办面板：左侧分组列表，右侧详情与便利贴](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/panel-list.jpg)
 
-当前版本 0.4.1：功能与 0.4.0 相同（编辑弹窗、循环任务、月视图日历、分类、便签、筛选与已结束循环组，以及 0.4.0 新增的宿主自动化任务同步），另修复 DSH 0.3.x 下侧栏面板不可用的问题。改动记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 0.4.2。功能与 0.4.0 相同：编辑弹窗、循环任务、月视图日历、分类、便签、筛选、已结束循环组，以及宿主自动化任务同步。0.4.1 修复了 DSH 0.3.x 下侧栏面板不可用的问题；0.4.2 收紧日期、时间与循环结束日的取值校验（非法值不再入库），并修好 npm 页面上此前打不开的 CHANGELOG 与截图链接。改动记录见 [CHANGELOG.md](https://github.com/Natte/dsh-sidebar-todo/blob/main/CHANGELOG.md)。
 
 ## 安装
 
@@ -44,11 +44,11 @@ plugin_manager install_bundle  target: D:\dsh-sidebar-todo
 }
 ```
 
-文件损坏时会备份为 `todos.corrupt-<时间戳>.json` 并以空清单启动。两个提醒：
+文件损坏时会备份为 `todos.corrupt-<时间戳>.json` 并以空清单启动。三个提醒：
 
 - `notes` 是 0.3.0 新增的顶层字段。从 0.3.x 回退到 0.2.x 后再改动待办，旧版本写盘不认识该字段，便签会整体丢失；回退前先复制一份 `todos.json`。
 - 便签没有日期、没有完成状态，也不会因为跨月或换年而消失，只有你（或 agent 的 `personal_note delete`）能删它。
-- 0.4.0 新增每条待办的 `automation` 字段与顶层 `automationOrphans`；从 0.4.x 回退到 0.2.x 后再改动待办同样会整体丢失（与 `notes` 同因），详见 [CHANGELOG.md](CHANGELOG.md) 的 0.4.0。
+- 0.4.0 新增每条待办的 `automation` 字段与顶层 `automationOrphans`；从 0.4.x 回退到 0.2.x 后再改动待办同样会整体丢失（与 `notes` 同因），详见 [CHANGELOG.md](https://github.com/Natte/dsh-sidebar-todo/blob/main/CHANGELOG.md) 的 0.4.0。
 
 ## 配置
 
@@ -73,31 +73,31 @@ plugin_manager install_bundle  target: D:\dsh-sidebar-todo
 
 ### 循环任务
 
-重复方式：每天 / 每周（可多选周几）/ 每月（指定几号），可设结束日期。列表只显示本周期待完成的那一次，勾掉后该行消失，下一个周期再出现。
+重复方式：每天 / 每周（可多选周几）/ 每月（指定几号），可设结束日期。列表只显示本周期内还没完成的那一次；每周选了多个周几时，勾掉一次会显示本周下一次。
 
 其它规则：还没到第一个发生日的循环任务会先显示下一次发生日，不会建完就看不见；没写起始日时按创建日算；勾选完成的是行上显示的那一次，系列不受影响；循环任务不进「已完成」、不参与「积压」判定；「每月 31 号」在没有 31 号的月份直接跳过。在对话里说「每周一到周五 18 点交日报」，agent 会通过 `personal_todo` 的 `repeat` 参数直接建好。
 
 ### 自动化任务同步
 
-![新建弹窗：自动化开关与节奏实时预览](docs/images/automation-toggle.jpg)
+![新建弹窗：自动化开关与节奏实时预览](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/automation-toggle.jpg)
 
 新建与编辑弹窗里有「自动化」开关和提醒时间，开启后保存即同步创建 DSH 宿主自动化任务；触发节奏跟随待办的重复规则，弹窗内一行实时预览（如「每周五 17:30 提醒」）。编辑待办会联动修改宿主任务的触发条件（时刻 / 星期 / 几号 / 标题）；关闭开关或删除待办会同步删除宿主任务，删除失败时待办照常删除，宿主侧以 orphan 留痕（数据文件顶层 `automationOrphans`），不阻断操作。
 
-![编辑态：同步状态行](docs/images/automation-status.jpg)
+![编辑态：同步状态行](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/automation-status.jpg)
 
-`repeat.until` 不映射到宿主任务，宿主提醒不会到点自动停止，同步后的状态徽标标 `partial` 并说明该差异。宿主不支持自动化时（CLI profile / 旧版宿主），开关禁用并提示「暂不可用」，待办功能零影响。
+`repeat.until` 不映射到宿主任务，宿主提醒不会到点自动停止，同步后的状态徽标显示 `partial` 并说明该差异。宿主不支持自动化时（CLI profile、0.2.2-alpha.2 及更早的旧 schedule 接口），开关禁用并提示「暂不可用」，待办功能不受影响。
 
 agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { enabled, time?, timeZone? }`，与界面共用同一映射（见下「agent 工具」）。
 
 同步出的任务在宿主的「自动化任务」页中：
 
-![宿主自动化任务页中的同步任务](docs/images/automation-host.jpg)
+![宿主自动化任务页中的同步任务](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/automation-host.jpg)
 
 ### 日历
 
 页头切到「日历」看月视图：每格最多显示两条，多出的收成 `+N`；点某天在右侧看当天安排，可以勾选，也可以「在这一天新建」。
 
-![月视图日历](docs/images/calendar-month.jpg)
+![月视图日历](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/calendar-month.jpg)
 
 ### 分类
 
@@ -111,13 +111,13 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 - 每条支持行内编辑（Esc 丢弃未保存改动，Enter 或失焦保存）、单独删除、一键转待办（标题预填进新建弹窗，日期等细节再补）。
 - 单条上限 500 字，超长拒绝保存。
 
-![便签行：悬停出现转待办与删除](docs/images/notes-row.jpg)
+![便签行：悬停出现转待办与删除](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/notes-row.jpg)
 
 ### 筛选
 
 页头「筛选」打开弹层，两个维度：分类（全部 / 无分类 / 各分类）与优先级（全部 / 高 / 中 / 低）。筛选与搜索词叠加生效；有激活条件时入口按钮显示摘要，旁边的 × 一键清空分类与优先级（键盘可达；搜索词不属于筛选状态，在搜索框单独清）。筛选不持久化，刷新即复位；非法的优先级值会直接报错，而不是静默返回空列表。
 
-![筛选弹层](docs/images/filter-pop.jpg)
+![筛选弹层](https://raw.githubusercontent.com/Natte/dsh-sidebar-todo/main/docs/images/filter-pop.jpg)
 
 ### 已结束的循环任务
 
@@ -153,18 +153,18 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 
 | 宿主版本 | 插件版本 | 结论 | 日期 |
 |---|---|---|---|
-| `0.3.0-rc.1` | `0.4.1` | 已验证：Host 行 / 两个槽位 / 路由认证 / agent 工具全功能 / 自动化同步 / 225 条自动化测试；面板视觉未走查。详见 [测试报告](docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) | 2026-12-14 |
-| `0.2.1-rc.2` ~ `0.3.0-alpha.1`（9 个版本） | `0.4.1` | Host 半侧实测通过（带凭据往返、错误映射）；自动化在 `≥0.2.2-alpha.3` 可用，更早版本降级为「暂不可用」；客户端半侧未测 | 2026-12-14 |
+| `0.3.0-rc.1` | `0.4.2` | 已验证：Host 行 / 两个槽位 / 路由认证 / agent 工具全功能 / 自动化同步 / 233 条自动化测试；面板视觉未走查。详见 [测试报告](https://github.com/Natte/dsh-sidebar-todo/blob/main/docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) | 2026-12-14 |
+| `0.2.1-rc.2` ~ `0.3.0-alpha.1`（9 个版本） | `0.4.1` / `0.4.2` | Host 半侧实测通过（带凭据往返、错误映射）；自动化在 `≥0.2.2-alpha.3` 可用，更早版本降级为「暂不可用」；客户端半侧未测。0.4.2 只收紧输入校验，未改宿主契约 | 2026-12-14 |
 | `0.2.2-rc.3` | `0.4.0` | 已验证可用（live 走查：新建同步/编辑联动/关闭删除/降级提示） | 2026-11-16 |
-| `0.2.1-rc.5` | `0.3.0` | 已验证可用（走查与截图见 [docs/notes/testing.md](docs/notes/testing.md) §四） | 2026-11-03 |
+| `0.2.1-rc.5` | `0.3.0` | 已验证可用（走查与截图见 [docs/notes/testing.md](https://github.com/Natte/dsh-sidebar-todo/blob/main/docs/notes/testing.md) §四） | 2026-11-03 |
 | `0.2.1-rc.5` | `0.2.3` | 已验证可用（走查记录同上） | 2026-10-30 |
 | `0.2.1-rc.3` | `0.2.1` | 已验证可用（修复 0.2.0 的启动崩溃） | 2026-10-28 |
 | `0.2.1-rc.3` | `0.2.0` | 启动崩溃，请勿使用 | 2026-10-27 |
 | `0.2.1-rc.2` | `0.1.0` | 已验证可用 | 2026-10-22 |
 
-完整走查记录见 [docs/notes/testing.md](docs/notes/testing.md)。
+完整走查记录见 [docs/notes/testing.md](https://github.com/Natte/dsh-sidebar-todo/blob/main/docs/notes/testing.md)。
 
-宿主版本要求通过 `engines.dsh` 声明：`>=0.2.1-rc.2 <0.4.0-0`（0.4.1 起；0.4.0 及以前是 `<0.3.0-0`）。落在区间外的宿主会直接安装失败，而不是装出错乱的面板；`0.2.0` 被排除在外，因为插件在那个宿主版本上有过启动 bug（后来在 `0.2.1` 修复）。实测（2026-12-14）：`0.2.1-rc.2` ~ `0.3.0-alpha.1` 共 9 个版本的 Host 半侧均可用；`ctx.connection.requestRejection` 在 `0.2.2-rc.2` ~ `0.2.2-rc.5` 的发布包里仍存在、`0.2.3-alpha.1` 起移除（升级指南把它记在 `v0.2.2-rc.2` 目录，但已发布包实测不符），所以 0.4.0 在 `0.2.3-alpha.1` 及以后的面板不可用，需要 0.4.1。若确有豁免需要，插件管理器支持按「插件版本 × 宿主版本」人工放行。
+宿主版本要求通过 `engines.dsh` 声明：`>=0.2.1-rc.2 <0.4.0-0`（0.4.1 起；0.4.0 及以前是 `<0.3.0-0`）。落在区间外的宿主会直接安装失败，而不是装出错乱的面板；`0.2.0` 被排除在外，因为插件在那个宿主版本上有过启动 bug（后来在 `0.2.1` 修复）。实测（2026-12-14）：`0.2.1-rc.2` ~ `0.3.0-alpha.1` 共 9 个版本的 Host 半侧均可用。`ctx.connection.requestRejection` 在 `0.2.2-rc.2` ~ `0.2.2-rc.5` 的发布包里仍存在，`0.2.3-alpha.1` 起移除（升级指南把它记在 `v0.2.2-rc.2` 目录，但已发布包实测不符）。因此 0.4.0 在 `0.2.3-alpha.1` 及以后的面板不可用，需要 0.4.1。若确有豁免需要，插件管理器支持按「插件版本 × 宿主版本」人工放行。
 
 插件不 import 任何 `@deepseek-ai/*` 包（无 `dependencies`、无 `peerDependencies`），只依赖宿主在运行时提供的契约：
 
@@ -182,18 +182,15 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 
 ## 已知缺口
 
-详细测试与证据见 [docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md](docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) §八。下面三条**未在 0.4.1 修复**：
+详细测试与证据见 [docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md](https://github.com/Natte/dsh-sidebar-todo/blob/main/docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) §八。下面两条仍未修：
 
-- `dueTime` 只校验 `HH:mm` 格式、不校验取值（`25:00` 会入库；每月循环的自动化会据此算成 `00:00`）。
-- `dueDate` / `repeat.until` 只校验格式、不校验真实日历日（`2026-02-30` 会入库，且这条待办此后不会出现在当天清单里）。
-- npm 包的 `files` 不含 `CHANGELOG.md` 与 `docs/images/*`，README 里的相对链接在 npm 页面上打不开。
 - 旧宿主的 `schedule/view` 记录只有 `kind` + `scheduledAt`，插件的「等价编辑跳过」不会命中：每次编辑保存都会向宿主多发一次 `edit`（功能正确，仅少一次优化）。
 - CLI web profile 的宿主进程不设置 `DSH_PROFILE_DIR`，数据文件会落在启动目录的 `data/dsh-todolist/`；CLI 场景建议在插件行 `config.dataPath` 显式指定路径。
 
 ## 开发
 
 ```bash
-node --test          # 224 个测试（以命令输出为准）
+node --test          # 233 个测试（以命令输出为准）
 node --check client.js
 ```
 

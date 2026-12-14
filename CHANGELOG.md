@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-14
+
+- 收紧日期 / 时间校验：`dueTime` 必须是 `00:00–23:59`，`dueDate` / `repeat.until` 必须是真实存在的日历日（`25:00`、`2026-02-30` 不再入库）。这同时堵住了「每月循环 + 非法时间」被静默映射成 `00:00` cron 的问题。
+- 编辑兼容：既有脏数据里没改动过的日期 / 时间字段不阻塞其它字段的保存（只有改成新的非法值才会拒绝）。
+- 工具 schema 的 `dueDate` / `dueTime` / `date` / `repeat.until` / `automation.time` 增加 `pattern`，让模型侧更早得到约束。
+- npm 包 `files` 补上 `CHANGELOG.md`；README 的截图与文档链接改为绝对地址，npm 页面不再有打不开的相对链接。
+- 测试：新增日期 / 时间边界与脏数据兼容用例（`test/validation.test.js`，8 条），`node --test` 共 233 条；测试套件退出时清理临时目录，`%TEMP%` 不再堆积 `todo-*`。
+
 ## 0.4.1 — 2026-12-14
 
 - **修复 DSH 0.3.x 下侧栏面板完全不可用**：`index.js` 的 HTTP 路由每个请求都调用 `ctx.connection.requestRejection(req)`，而新版宿主已移除该方法（改用 `admit`），`/todo/api/*` 每次都抛 `TypeError`，面板一直显示「读取失败」。现在只在老宿主上调用它；新版宿主由 WebServer 路由默认的 `auth: 'required'` 在进入 handler 前完成准入。agent 工具（`personal_todo` / `personal_note`）与数据文件不受影响。

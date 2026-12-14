@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createStore } from '../lib/store.js'
 import { TodoError } from '../lib/model.js'
 import { dateKey, shiftKey } from '../lib/bucket.js'
+import { tempDir } from './tmp.js'
 
 async function tempStore(staleDays = 7) {
-  const dir = await mkdtemp(join(tmpdir(), 'todo-'))
+  const dir = await tempDir('todo-')
   const file = join(dir, 'todos.json')
   const store = createStore({ file, staleDays })
   await store.load()
@@ -269,7 +269,7 @@ test('写失败后 list 带 write-error，retryPersist 成功才清除', async (
 })
 
 test('损坏与写失败同时出现时 notices 同时含两个值', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'todo-'))
+  const dir = await tempDir('todo-')
   const file = join(dir, 'todos.json')
   await writeFile(file, '{ this is not json', 'utf8')
   const store = createStore({ file })
@@ -509,7 +509,7 @@ test('循环任务拒绝非发生日的完成日期', async () => {
 
 /** 直接写一份「repeat 有、dueDate 没有」的历史数据，模拟旧版本落盘的文件。 */
 async function legacyRepeatingStore(todo) {
-  const dir = await mkdtemp(join(tmpdir(), 'todo-legacy-'))
+  const dir = await tempDir('todo-legacy-')
   const file = join(dir, 'todos.json')
   await writeFile(file, JSON.stringify({ version: 1, todos: [todo] }, null, 2), 'utf8')
   const store = createStore({ file })

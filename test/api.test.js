@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createStore } from '../lib/store.js'
 import { createApi } from '../lib/api.js'
 import { apply } from '../index.js'
 import { TodoError } from '../lib/model.js'
+import { tempDir } from './tmp.js'
 
 async function makeApi() {
-  const dir = await mkdtemp(join(tmpdir(), 'todo-api-'))
+  const dir = await tempDir('todo-api-')
   const store = createStore({ file: join(dir, 'todos.json') })
   await store.load()
   return { api: createApi(store), store }
@@ -57,7 +57,7 @@ test('parse 只解析不落库', async () => {
 })
 
 test('数据文件损坏且无法备份时，插件激活不产生未处理拒绝，路由与工具都返回 io-error', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'todo-api-'))
+  const dir = await tempDir('todo-api-')
   const file = join(dir, 'todos.json')
   await writeFile(file, '{ this is not json', 'utf8')
 
