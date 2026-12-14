@@ -1,6 +1,6 @@
 {
   "name": "dsh-sidebar-todo",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "DeepSeek Harness 侧栏待办清单：分组、循环任务、月视图日历、分类、便签坞与筛选，可同步宿主自动化任务到点提醒，agent 可读写",
   "type": "module",
   "license": "MIT",
@@ -31,7 +31,7 @@
   "files": ["index.js", "client.js", "lib/**/*.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
   "scripts": { "test": "node --test" },
   "publishConfig": { "access": "public" },
-  "engines": { "node": ">=20", "dsh": ">=0.2.1-rc.2 <0.3.0-0" },
+  "engines": { "node": ">=20", "dsh": ">=0.2.1-rc.2 <0.4.0-0" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-locale"] }

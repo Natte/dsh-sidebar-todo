@@ -6,7 +6,7 @@ DeepSeek Harness 的侧栏待办插件：清单、循环任务、月视图日历
 
 ![待办面板：左侧分组列表，右侧详情与便利贴](docs/images/panel-list.jpg)
 
-当前版本 0.4.0，功能包含编辑弹窗、循环任务、月视图日历、分类、便签、筛选与已结束循环组，以及 0.4.0 新增的宿主自动化任务同步。改动记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 0.4.1：功能与 0.4.0 相同（编辑弹窗、循环任务、月视图日历、分类、便签、筛选与已结束循环组，以及 0.4.0 新增的宿主自动化任务同步），另修复 DSH 0.3.x 下侧栏面板不可用的问题。改动记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 安装
 
@@ -153,6 +153,8 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 
 | 宿主版本 | 插件版本 | 结论 | 日期 |
 |---|---|---|---|
+| `0.3.0-rc.1` | `0.4.1` | 已验证：Host 行 / 两个槽位 / 路由认证 / agent 工具全功能 / 自动化同步 / 225 条自动化测试；面板视觉未走查。详见 [测试报告](docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) | 2026-12-14 |
+| `0.2.1-rc.2` ~ `0.3.0-alpha.1`（9 个版本） | `0.4.1` | Host 半侧实测通过（带凭据往返、错误映射）；自动化在 `≥0.2.2-alpha.3` 可用，更早版本降级为「暂不可用」；客户端半侧未测 | 2026-12-14 |
 | `0.2.2-rc.3` | `0.4.0` | 已验证可用（live 走查：新建同步/编辑联动/关闭删除/降级提示） | 2026-11-16 |
 | `0.2.1-rc.5` | `0.3.0` | 已验证可用（走查与截图见 [docs/notes/testing.md](docs/notes/testing.md) §四） | 2026-11-03 |
 | `0.2.1-rc.5` | `0.2.3` | 已验证可用（走查记录同上） | 2026-10-30 |
@@ -162,7 +164,7 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 
 完整走查记录见 [docs/notes/testing.md](docs/notes/testing.md)。
 
-宿主版本要求通过 `engines.dsh` 声明：`>=0.2.1-rc.2 <0.3.0-0`。落在区间外的宿主会直接安装失败，而不是装出错乱的面板；`0.2.0` 被排除在外，因为插件在那个宿主版本上有过启动 bug（后来在 `0.2.1` 修复）。已验证的是 `0.2.1-rc.5`；宿主出下一个大版本时，把区间上界跟着放宽即可。若确有豁免需要，插件管理器支持按「插件版本 × 宿主版本」人工放行。
+宿主版本要求通过 `engines.dsh` 声明：`>=0.2.1-rc.2 <0.4.0-0`（0.4.1 起；0.4.0 及以前是 `<0.3.0-0`）。落在区间外的宿主会直接安装失败，而不是装出错乱的面板；`0.2.0` 被排除在外，因为插件在那个宿主版本上有过启动 bug（后来在 `0.2.1` 修复）。实测（2026-12-14）：`0.2.1-rc.2` ~ `0.3.0-alpha.1` 共 9 个版本的 Host 半侧均可用；`ctx.connection.requestRejection` 在 `0.2.2-rc.2` ~ `0.2.2-rc.5` 的发布包里仍存在、`0.2.3-alpha.1` 起移除（升级指南把它记在 `v0.2.2-rc.2` 目录，但已发布包实测不符），所以 0.4.0 在 `0.2.3-alpha.1` 及以后的面板不可用，需要 0.4.1。若确有豁免需要，插件管理器支持按「插件版本 × 宿主版本」人工放行。
 
 插件不 import 任何 `@deepseek-ai/*` 包（无 `dependencies`、无 `peerDependencies`），只依赖宿主在运行时提供的契约：
 
@@ -170,18 +172,28 @@ agent 同样可用：`personal_todo` 的 `add` / `update` 接受 `automation: { 
 |---|---|---|
 | `window.__ModuleLoader__.load({ id, factory })` | `client.js` | 侧栏没有「待办」；`id` 必须等于 `package.json` 的 `name`，否则整窗无法启动（0.2.0 的事故） |
 | `ctx.slots.inject / register` + 槽位 `sidebar.panellist` / `main` | 入口行与面板 | 入口消失，或点了不切换 |
-| `ctx.webServer.register` + `ctx.connection.requestRejection` | `index.js` 路由 | 面板一直显示「读取失败」 |
+| `ctx.webServer.register`（路由默认 `auth: 'required'`）+ 老宿主的 `ctx.connection.requestRejection` | `index.js` 路由 | 面板一直显示「读取失败」 |
 | `ctx.tools.register` 的 `ToolDefinition` | `lib/tool.js` | agent 看不到工具 |
 | `ctx.locale.register / bind` | 文案 | 退化成只有中文（有兜底） |
 | `--dsw-alias-*` 等主题 token | 样式 | 视觉降级，不会崩 |
 | 数据文件 `todos.json` | `lib/store.js` | 与宿主无关，升级不受影响 |
 
-升级宿主后的自查顺序：重载插件（`set_plugin` 关再开）→ 侧栏点开「待办」→ 让 agent 调一次 `personal_todo list` → `node --test`。注意 `node --test` 只覆盖 `lib/` 和 `client.js` 的一条静态约定（注册 id 等于包名），宿主接口断了它照样全绿，所以前两步不能省。
+升级宿主后的自查顺序：重载插件（`set_plugin` 关再开）→ 侧栏点开「待办」→ 让 agent 调一次 `personal_todo list` → `node --test`。注意 `node --test` 用的是 fake ctx，覆盖不到宿主真实接口的变化（0.4.0 的路由围栏就是这样断的），所以前两步不能省。
+
+## 已知缺口
+
+详细测试与证据见 [docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md](docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md) §八。下面三条**未在 0.4.1 修复**：
+
+- `dueTime` 只校验 `HH:mm` 格式、不校验取值（`25:00` 会入库；每月循环的自动化会据此算成 `00:00`）。
+- `dueDate` / `repeat.until` 只校验格式、不校验真实日历日（`2026-02-30` 会入库，且这条待办此后不会出现在当天清单里）。
+- npm 包的 `files` 不含 `CHANGELOG.md` 与 `docs/images/*`，README 里的相对链接在 npm 页面上打不开。
+- 旧宿主的 `schedule/view` 记录只有 `kind` + `scheduledAt`，插件的「等价编辑跳过」不会命中：每次编辑保存都会向宿主多发一次 `edit`（功能正确，仅少一次优化）。
+- CLI web profile 的宿主进程不设置 `DSH_PROFILE_DIR`，数据文件会落在启动目录的 `data/dsh-todolist/`；CLI 场景建议在插件行 `config.dataPath` 显式指定路径。
 
 ## 开发
 
 ```bash
-node --test          # 207 个测试（以命令输出为准）
+node --test          # 224 个测试（以命令输出为准）
 node --check client.js
 ```
 

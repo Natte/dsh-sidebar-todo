@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — 2026-12-14
+
+- **修复 DSH 0.3.x 下侧栏面板完全不可用**：`index.js` 的 HTTP 路由每个请求都调用 `ctx.connection.requestRejection(req)`，而新版宿主已移除该方法（改用 `admit`），`/todo/api/*` 每次都抛 `TypeError`，面板一直显示「读取失败」。现在只在老宿主上调用它；新版宿主由 WebServer 路由默认的 `auth: 'required'` 在进入 handler 前完成准入。agent 工具（`personal_todo` / `personal_note`）与数据文件不受影响。
+- 放宽宿主版本声明：`engines.dsh = >=0.2.1-rc.2 <0.4.0-0`（原 `<0.3.0-0`），覆盖 DSH 0.3.x。
+- 新增回归测试：宿主 `connection` 没有 `requestRejection` 时路由照常返回 200。
+- 自动化能力探测改为按 `schedule.create/view/edit` 方法形状判断：`≤0.2.2-alpha.2` 的旧宿主只有旧 schedule API，不再误报「自动化可用」，而是走既有的「暂不可用」降级（`automation-unavailable`，待办本体照常保存）。
+- 测试补强（+17，`node --test` 共 225 条）：真实 HTTP 传输层（`test/route-http.test.js`：chunked/1MB body/25 并发/keep-alive/重启持久化/自动化接线/降级/旧宿主能力探测）与客户端↔宿主接口契约、词典完整性（`test/client-api-contract.test.js`）。
+- 旧宿主实测（2026-12-14）：`0.2.1-rc.2` ~ `0.3.0-alpha.1` 共 9 个版本的 Host 半侧可用；`ctx.connection.requestRejection` 自 `0.2.3-alpha.1` 起移除（升级指南目录标注与发布包不符），0.4.0 在该段面板不可用。
+- 插件页显示用的 `locale/zh.json` / `locale/en.json` 描述更新为当前能力（分组、循环、日历、分类、便签、筛选、自动化）。
+- 已知缺口（未修，详见 `docs/notes/2026-12-14-0.4.1-compat-and-usability-test.md` §八）：`dueTime` / `dueDate` / `repeat.until` 只校验格式不校验取值；npm 包不含 CHANGELOG 与 README 截图；旧宿主每次编辑会多发一次 `edit`（优化项）；CLI web profile 未设 `DSH_PROFILE_DIR` 时数据落在启动目录（可用 `dataPath` 指定）。
+
 ## 0.4.0 — 2026-11-16
 
 - **宿主自动化任务同步**：待办新增/编辑可同步创建 DSH 宿主自动化任务——弹窗新增「自动化」开关与提醒时间（少字界面），宿主不支持时自动降级，不影响待办本身。

@@ -41,7 +41,14 @@ export function apply(ctx, config = {}) {
   // automation 网关；宿主无 schedule 时回调不触发，gateway 保持 null（§六 降级）。
   let gateway = null
   if (typeof ctx.inject === 'function') {
-    ctx.inject(['schedule'], (c) => { gateway = createAutomationGateway(c.schedule) })
+    ctx.inject(['schedule'], (c) => {
+      // 旧宿主（≤0.2.2-alpha.2）也挂了 schedule 服务，但没有统一的 view/edit 管理 API。
+      // 能力探测按方法形状判断，避免把「自动化不可用」误报成可用。
+      const schedule = c.schedule
+      const usable = schedule !== null && typeof schedule === 'object' &&
+        typeof schedule.create === 'function' && typeof schedule.view === 'function' && typeof schedule.edit === 'function'
+      gateway = usable ? createAutomationGateway(schedule) : null
+    })
   }
   const api = createApi(store, () => gateway)
 
@@ -49,7 +56,9 @@ export function apply(ctx, config = {}) {
     kind: 'prefix',
     path: '/todo/api',
     handler: async (req, res) => {
-      if (ctx.connection.requestRejection(req) !== undefined) {
+      // 新版宿主已移除 connection.requestRejection（改用 admit），而且 WebServer 路由默认
+      // auth: 'required'，宿主在进 handler 之前就完成了准入；只有老宿主才需要在这里再围一次栏。
+      if (typeof ctx.connection.requestRejection === 'function' && ctx.connection.requestRejection(req) !== undefined) {
         writeJson(res, 403, { ok: false, error: { code: 'forbidden', message: 'forbidden' } })
         return
       }
